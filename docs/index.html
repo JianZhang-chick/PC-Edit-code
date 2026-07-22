@@ -3,244 +3,88 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f0e8">
-  <meta name="description" content="PC-Edit is a training-free, mask-free framework for prompt-contrastive region discovery and region-guided MM-DiT image editing.">
+  <meta name="description" content="PC-Edit: Prompt-Contrastive Region Discovery and Region-Guided Editing.">
   <meta property="og:title" content="PC-Edit: Prompt-Contrastive Region Discovery and Region-Guided Editing">
-  <meta property="og:description" content="Automatic source-erasure and target-emergence region discovery for training-free MM-DiT editing.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://jianzhang-chick.github.io/PC-Edit/">
+  <meta property="og:description" content="Training-free and mask-free image editing with automatic edit-region discovery.">
   <meta property="og:image" content="https://jianzhang-chick.github.io/PC-Edit/assets/edit-regions.jpg">
-  <title>PC-Edit — Prompt-Contrastive Region Discovery</title>
+  <title>PC-Edit</title>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-  <header class="hero" id="top">
-    <nav class="nav shell" aria-label="Primary navigation">
-      <a class="brand" href="#top" aria-label="PC-Edit home">
-        <span class="brand-mark">PC</span><span>PC-Edit</span>
-      </a>
-      <div class="nav-links">
-        <a href="#abstract">Abstract</a>
-        <a href="#method">Method</a>
-        <a href="#results">Results</a>
-        <a href="#code">Code</a>
-      </div>
-    </nav>
-
-    <div class="hero-content shell">
-      <div class="eyebrow"><span></span> Training-free MM-DiT image editing</div>
-      <h1><em>PC-Edit</em>: Prompt-Contrastive Region Discovery and Region-Guided Editing</h1>
-      <p class="subtitle">Discover what must change. Preserve everything else.</p>
+  <main class="container">
+    <header class="hero">
+      <h1>PC-Edit: Prompt-Contrastive Region Discovery and Region-Guided Editing</h1>
       <p class="authors">Anonymous submission</p>
-      <p class="affiliation">Author and affiliation details pending de-anonymization</p>
-      <div class="actions">
-        <span class="button disabled" aria-disabled="true">
-          <span aria-hidden="true">↗</span> Paper · Coming soon
-        </span>
-        <a class="button" href="https://github.com/JianZhang-chick/PC-Edit">
-          <span aria-hidden="true">⌘</span> Code
-        </a>
-        <a class="button" href="#citation">
-          <span aria-hidden="true">“</span> Citation
-        </a>
+      <p class="affiliation">Author information will be released after de-anonymization.</p>
+      <div class="links">
+        <span class="button disabled">Paper · Coming soon</span>
+        <a class="button" href="https://github.com/JianZhang-chick/PC-Edit">Code</a>
       </div>
-      <div class="status-note">
-        <strong>Release status</strong>
-        <span>Minimal inference code and examples are available. The anonymous manuscript and citation details will follow de-anonymization.</span>
-      </div>
-    </div>
-    <div class="hero-orb orb-one"></div>
-    <div class="hero-orb orb-two"></div>
-  </header>
+    </header>
 
-  <main>
-    <section class="section visual-lead" id="results">
-      <div class="shell wide">
-        <div class="section-heading centered">
-          <span class="kicker">Automatic edit-region discovery</span>
-          <h2>One framework, compositional edits</h2>
-          <p>PC-Edit handles single- and multi-object addition and replacement without user-provided masks. Each result is paired with the region discovered automatically by the model.</p>
-        </div>
-        <figure class="figure-card reveal">
-          <button class="image-button" data-lightbox="assets/edit-regions.jpg" aria-label="Open visual editing results at full size">
-            <img src="assets/edit-regions.jpg" alt="PC-Edit results and automatically discovered regions for one, two, and three edited objects">
-          </button>
-          <figcaption>Single- and multi-object addition and replacement, paired with automatically discovered edit regions.</figcaption>
-        </figure>
-      </div>
+    <section>
+      <h2>Abstract</h2>
+      <p>
+        Replacing an object with one that differs in category or shape requires
+        complete source removal, natural target formation unconstrained by the
+        source silhouette, and preservation of unrelated content. Existing
+        training-free editors often trade edit completeness for background
+        preservation or localize edits from signals whose spatial response has
+        already been obscured by later network transformations.
+      </p>
+      <p>
+        PC-Edit is a prompt-contrastive framework for training-free MM-DiT
+        editing. It contrasts image-token attention outputs under source and
+        target prompts at the same latent state and timestep, capturing semantic
+        differences directly where text-conditioned information is delivered to
+        image tokens. The same contrast discovers a source-erasure region during
+        inversion and tracks a target-emergence region during denoising.
+      </p>
+      <p>
+        Their union suppresses source remnants while allowing the target to form
+        naturally. PC-Edit further preserves unrelated content by immediately
+        injecting cached source K/V features outside the discovered region within
+        each sampling step. The method supports single- and multi-object addition
+        and replacement without user-provided masks.
+      </p>
     </section>
 
-    <section class="section abstract-section" id="abstract">
-      <div class="shell split">
-        <div class="section-heading sticky-heading">
-          <span class="kicker">Abstract</span>
-          <h2>Localize prompt-induced change at its source</h2>
-        </div>
-        <div class="prose reveal">
-          <p class="lead">Replacing an object across categories or shapes requires three things at once: complete source removal, unconstrained target formation, and preservation of unrelated content.</p>
-          <p>PC-Edit contrasts image-token attention outputs under source and target prompts at the same latent state and timestep. This exposes prompt-induced semantic differences directly where text-conditioned information reaches image tokens, before later network transformations can blur their spatial localization.</p>
-          <p>The same contrast discovers a source-erasure region during inversion and tracks a target-emergence region during denoising. Their union suppresses remnants while allowing a new object to form beyond the source silhouette. Region discovery and source K/V injection are coupled within each sampling step, protecting unrelated content before every latent update.</p>
-          <p>Experiments on the 484-case EditRegion-Bench and PIE-Bench show the strongest editing-quality and background-preservation balance among compared methods that do not require user-specified edit regions.</p>
-        </div>
-      </div>
+    <section>
+      <h2>Pipeline</h2>
+      <figure>
+        <img src="assets/pipeline.jpg" alt="PC-Edit inversion and denoising pipeline">
+        <figcaption>
+          PC-Edit estimates the source-erasure mask during inversion, tracks the
+          target-emergence mask during denoising, and injects source K/V outside
+          their union to preserve unrelated content.
+        </figcaption>
+      </figure>
     </section>
 
-    <section class="section idea-section">
-      <div class="shell">
-        <div class="section-heading centered compact">
-          <span class="kicker">Why PC-Edit</span>
-          <h2>Four pieces, one same-step loop</h2>
-        </div>
-        <div class="idea-grid">
-          <article class="idea-card reveal">
-            <span class="idea-number">01</span>
-            <h3>Shared-state contrast</h3>
-            <p>Vary the prompt while fixing latent state and timestep, isolating semantic contrast from trajectory mismatch and solver error.</p>
-          </article>
-          <article class="idea-card reveal">
-            <span class="idea-number">02</span>
-            <h3>Source-erasure footprint</h3>
-            <p>Probe inversion-time attention differences to find where source K/V reuse must be disabled for complete removal.</p>
-          </article>
-          <article class="idea-card reveal">
-            <span class="idea-number">03</span>
-            <h3>Target-emergence tracking</h3>
-            <p>Update the denoising-time region online so a target can naturally adopt a new category, shape, and extent.</p>
-          </article>
-          <article class="idea-card reveal">
-            <span class="idea-number">04</span>
-            <h3>Region-guided source K/V</h3>
-            <p>Keep features target-driven inside the discovered union and anchor the background with cached source features outside it.</p>
-          </article>
-        </div>
-      </div>
-    </section>
+    <section>
+      <h2>Demo Results</h2>
+      <figure>
+        <img src="assets/edit-regions.jpg" alt="PC-Edit results with automatically discovered edit regions" loading="lazy">
+        <figcaption>Single- and multi-object addition and replacement with automatically discovered edit regions.</figcaption>
+      </figure>
 
-    <section class="section method-section" id="method">
-      <div class="shell wide">
-        <div class="section-heading centered">
-          <span class="kicker">Pipeline</span>
-          <h2>Source erasure meets target emergence</h2>
-          <p>Inversion estimates <i>M</i><sub>src</sub> and caches source K/V. Denoising tracks <i>M</i><sub>t</sub>, forms their union, and applies region-guided K/V injection within the current step.</p>
-        </div>
-        <figure class="figure-card reveal">
-          <button class="image-button" data-lightbox="assets/pipeline.jpg" aria-label="Open PC-Edit pipeline at full size">
-            <img src="assets/pipeline.jpg" alt="PC-Edit inversion and denoising pipeline with source-erasure and target-emergence masks">
-          </button>
-          <figcaption>PC-Edit overview. Addition uses <i>M</i><sub>src</sub> = 0; replacement uses the union <i>M</i><sub>src</sub> ∪ <i>M</i><sub>t</sub>.</figcaption>
-        </figure>
-      </div>
-    </section>
+      <figure>
+        <img src="assets/addition-comparison.jpg" alt="Qualitative comparison on addition tasks" loading="lazy">
+        <figcaption>Qualitative comparison on object addition.</figcaption>
+      </figure>
 
-    <section class="section metrics-section">
-      <div class="shell">
-        <div class="section-heading centered compact">
-          <span class="kicker">Measured outcomes</span>
-          <h2>Accurate regions, faithful edits</h2>
-        </div>
-        <div class="metric-grid">
-          <div class="metric reveal"><strong>74.4</strong><span>Localization AP ↑</span><small>ΔAttnOut on EditRegion-Bench</small></div>
-          <div class="metric reveal"><strong>40.4</strong><span>Localization mIoU ↑</span><small>Best of six shared-state signals</small></div>
-          <div class="metric reveal"><strong>82.44</strong><span>EditRegion ESER ↑</span><small>Effective source-erasure rate</small></div>
-          <div class="metric reveal"><strong>85.00</strong><span>PIE-Bench ESER ↑</span><small>Without a user-specified mask</small></div>
-        </div>
-        <p class="metric-note">Values are reported in the accompanying anonymous manuscript. ESER is percentage-based; AP and mIoU use the paper's displayed scale.</p>
-      </div>
-    </section>
-
-    <section class="section comparison-section">
-      <div class="shell wide">
-        <div class="section-heading centered">
-          <span class="kicker">Qualitative comparisons</span>
-          <h2>Add what is missing. Replace what must change.</h2>
-          <p>Comparisons include mask-free baselines and mask-guided references. PC-Edit uses no externally specified edit region.</p>
-        </div>
-        <div class="comparison-grid">
-          <figure class="figure-card reveal">
-            <button class="image-button" data-lightbox="assets/addition-comparison.jpg" aria-label="Open addition comparison at full size">
-              <img src="assets/addition-comparison.jpg" alt="Qualitative addition comparison across image editing methods" loading="lazy">
-            </button>
-            <figcaption><strong>Addition.</strong> Localized attributes and multi-object insertions with background preservation.</figcaption>
-          </figure>
-          <figure class="figure-card reveal">
-            <button class="image-button" data-lightbox="assets/replacement-comparison.jpg" aria-label="Open replacement comparison at full size">
-              <img src="assets/replacement-comparison.jpg" alt="Qualitative replacement comparison across image editing methods" loading="lazy">
-            </button>
-            <figcaption><strong>Replacement.</strong> Large category and silhouette changes with reduced source remnants.</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="section benchmark-section">
-      <div class="shell split">
-        <div class="section-heading sticky-heading">
-          <span class="kicker">EditRegion-Bench</span>
-          <h2>Human-verified regions for compositional editing</h2>
-        </div>
-        <div class="benchmark-content reveal">
-          <div class="benchmark-stat"><strong>484</strong><span>total editing cases</span></div>
-          <div class="benchmark-breakdown">
-            <div><strong>236</strong><span>additions</span></div>
-            <div><strong>248</strong><span>replacements</span></div>
-            <div><strong>330</strong><span>single-object</span></div>
-            <div><strong>87</strong><span>two-object</span></div>
-            <div><strong>67</strong><span>three-object</span></div>
-          </div>
-          <p>Each case includes source and target prompts plus manually annotated edit boxes that were independently verified by a second annotator, enabling direct evaluation of localization and editing quality.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section code-section" id="code">
-      <div class="shell code-panel reveal">
-        <div>
-          <span class="kicker">Minimal inference release</span>
-          <h2>Two examples, ready to run</h2>
-          <p>The repository includes the complete local Python import chain, an addition example (`tra06`), and a replacement example (`23`) with source-erasure modeling.</p>
-        </div>
-        <pre><code>git clone https://github.com/JianZhang-chick/PC-Edit.git
-cd PC-Edit
-pip install -r requirements.txt
-
-export FLUX_MODEL_DIR=/path/to/FLUX.1-dev
-bash run_add.sh
-bash run_rep.sh</code></pre>
-        <a class="button primary" href="https://github.com/JianZhang-chick/PC-Edit">Browse the code <span aria-hidden="true">→</span></a>
-      </div>
-    </section>
-
-    <section class="section citation-section" id="citation">
-      <div class="shell split">
-        <div class="section-heading sticky-heading">
-          <span class="kicker">Citation</span>
-          <h2>BibTeX coming after de-anonymization</h2>
-        </div>
-        <div class="citation-card reveal">
-          <p>The current manuscript is anonymized. The author list, venue information, and canonical citation will be posted here when the work is de-anonymized.</p>
-          <pre><code>@misc{pcedit,
-  title = {PC-Edit: Prompt-Contrastive Region Discovery
-           and Region-Guided Editing},
-  note  = {Anonymous manuscript}
-}</code></pre>
-        </div>
-      </div>
+      <figure>
+        <img src="assets/replacement-comparison.jpg" alt="Qualitative comparison on replacement tasks" loading="lazy">
+        <figcaption>Qualitative comparison on object replacement.</figcaption>
+      </figure>
     </section>
   </main>
 
   <footer>
-    <div class="shell footer-content">
-      <div><strong>PC-Edit</strong><span>Prompt-contrastive region discovery for image editing.</span></div>
-      <p>Project page design inspired by the academic-project-page tradition of <a href="https://nerfies.github.io/">Nerfies</a>, <a href="https://follow-your-shape.github.io/">Follow-Your-Shape</a>, and <a href="https://xilluill.github.io/projectpages/KV-Edit/">KV-Edit</a>. No analytics or tracking.</p>
-      <a href="#top">Back to top ↑</a>
-    </div>
+    <p>
+      <a href="https://github.com/JianZhang-chick/PC-Edit">PC-Edit</a>
+      · No analytics or tracking
+    </p>
   </footer>
-
-  <dialog class="lightbox" aria-label="Expanded figure">
-    <button class="lightbox-close" aria-label="Close expanded figure">×</button>
-    <img alt="Expanded research figure">
-  </dialog>
-
-  <script src="assets/site.js"></script>
 </body>
 </html>

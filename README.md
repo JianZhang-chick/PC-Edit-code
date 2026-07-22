@@ -4,97 +4,36 @@
   <a href="https://jianzhang-chick.github.io/PC-Edit/"><strong>Project Page</strong></a>
   ·
   <strong>Paper coming soon</strong>
-  ·
-  <a href="#quick-start"><strong>Quick Start</strong></a>
 </p>
 
-<p align="center">
-  <strong>Training-free · Mask-free · FLUX.1-dev · Addition & Replacement</strong>
-</p>
+PC-Edit is a training-free and mask-free framework for text-guided image
+editing with MM-DiT backbones. It discovers edit regions by contrasting
+image-token attention outputs under source and target prompts at the same
+latent state and timestep.
 
-PC-Edit is a training-free framework for text-guided editing with MM-DiT
-backbones. It discovers edit regions automatically by contrasting image-token
-attention outputs under source and target prompts at the same latent state and
-timestep. During inversion it identifies the source-erasure footprint; during
-denoising it tracks the target-emergence region. Their union guides same-step
-source K/V injection, allowing complete edits while preserving unrelated
-content.
+During inversion, PC-Edit identifies the source-erasure region. During
+denoising, it tracks the target-emergence region and injects cached source K/V
+features outside their union, enabling object addition and replacement while
+preserving unrelated content.
 
-> **Release status:** this repository contains the minimal standalone inference
-> path and two reproducible examples. The accompanying manuscript is currently
-> anonymized and is not distributed in this repository; the paper, author
-> details, and a formal citation entry will be added after de-anonymization.
-
-<p align="center">
-  <img src="docs/assets/edit-regions.jpg" alt="PC-Edit supports automatic region discovery for single- and multi-object addition and replacement" width="100%">
-</p>
-
-## Highlights
-
-- **Prompt-contrastive localization.** Reads semantic differences from
-  image-token attention outputs, close to where text-conditioned information is
-  delivered to image tokens.
-- **Source erasure + target emergence.** Separately models the disappearing
-  source footprint and the evolving target footprint instead of forcing both
-  into one static region.
-- **Same-step preservation.** Estimates the current region in preceding blocks
-  and immediately injects cached source K/V features outside it in subsequent
-  blocks.
-- **No user-provided mask.** Supports single- and multi-object addition and
-  replacement from only an image and source/target prompts.
-- **Strong empirical performance.** On EditRegion-Bench and PIE-Bench, PC-Edit
-  achieves the best editing-quality/background-preservation balance among
-  compared methods without user-specified edit regions.
-
-## Method
+## Pipeline
 
 <p align="center">
   <img src="docs/assets/pipeline.jpg" alt="PC-Edit pipeline" width="100%">
 </p>
 
-PC-Edit has two coupled phases:
+PC-Edit consists of three main components:
 
-1. **Source inversion.** Invert the source image, cache source K/V features,
-   and estimate the source-erasure mask `M_src` for replacement tasks.
-2. **Target denoising.** Dynamically estimate the target-emergence mask `M_t`,
-   form `R_t = M_src ∪ M_t`, and preserve unrelated content by injecting source
-   K/V outside `R_t` within the same sampling step.
+1. Cache source K/V features and estimate the source-erasure mask during
+   inversion. Addition tasks set this mask to zero.
+2. Dynamically estimate the target-emergence mask during denoising.
+3. Keep features target-driven inside the discovered region and inject source
+   K/V features outside it within the same sampling step.
 
-Addition does not require erasing an existing object, so `M_src = 0`.
+## Installation
 
-## Results at a glance
-
-The table below reports the main paper results. `†` marks methods that receive a
-ground-truth edit region; PC-Edit does not.
-
-| Method | EditRegion AS ↑ | EditRegion PSNR ↑ | EditRegion LPIPS ×10³ ↓ | EditRegion CLIP ↑ | EditRegion ESER ↑ | PIE AS ↑ | PIE PSNR ↑ | PIE LPIPS ×10³ ↓ | PIE CLIP ↑ | PIE ESER ↑ |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| FYS | 6.59 | 25.77 | 65.53 | 28.22 | 73.39 | 6.53 | 24.62 | 116.90 | 25.74 | 60.00 |
-| FLUX.1-Fill† | 6.47 | 35.43 | 6.18 | 28.30 | 81.68 | 6.20 | 36.58 | 11.65 | 25.46 | 66.25 |
-| KV-Edit† | 6.52 | 37.47 | 3.97 | 27.41 | 65.32 | 6.38 | 36.22 | 8.54 | 24.42 | 50.00 |
-| **PC-Edit** | **6.62** | **34.37** | **16.40** | **28.44** | **82.44** | **6.58** | **29.71** | **38.92** | **26.42** | **85.00** |
-
-## Repository layout
-
-```text
-PC-Edit/
-├── edit.py                    # main inversion/editing entry point
-├── bfl_port_helpers.py        # region discovery and mask utilities
-├── flux/                      # minimal FLUX/MM-DiT runtime
-├── add_tra06.png              # addition example
-├── replace_23.png             # replacement example
-├── run_add.sh                 # addition configuration
-├── run_rep.sh                 # replacement configuration (+ M_src)
-├── requirements.txt
-└── docs/                      # GitHub Pages project site and paper assets
-```
-
-## Quick start
-
-### 1. Create the environment
-
-Python 3.10 or 3.11 and a CUDA-capable NVIDIA GPU are required. The paper
-configuration runs at 1024 × 1024 and is memory intensive.
+Python 3.10 or 3.11 and a CUDA-capable NVIDIA GPU are required. The provided
+examples run at 1024 × 1024 and are memory intensive.
 
 ```bash
 git clone https://github.com/JianZhang-chick/PC-Edit.git
@@ -105,13 +44,13 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Install a CUDA-enabled PyTorch wheel appropriate for your system before the
-remaining requirements if the default PyPI wheel is unsuitable.
+Install a CUDA-enabled PyTorch wheel appropriate for your system first if the
+default PyPI wheel is unsuitable.
 
-### 2. Prepare FLUX.1-dev
+## Model preparation
 
 Accept the model license and download a complete
-`black-forest-labs/FLUX.1-dev` directory. PC-Edit expects the standard layout:
+`black-forest-labs/FLUX.1-dev` directory. The expected layout is:
 
 ```text
 FLUX.1-dev/
@@ -123,23 +62,25 @@ FLUX.1-dev/
 └── tokenizer_2/
 ```
 
-The small `Falconsai/nsfw_image_detection` safety model is downloaded by
-Transformers on first use. For offline inference, cache it first or set
-`NSFW_MODEL` to a local directory.
+The `Falconsai/nsfw_image_detection` safety model is downloaded by
+Transformers on first use. For offline inference, cache it beforehand or set
+`NSFW_MODEL` to its local directory.
 
-### 3. Run the examples
+## Run
+
+Set the FLUX model path and launch either example:
 
 ```bash
 export FLUX_MODEL_DIR=/absolute/path/to/FLUX.1-dev
 
-# Addition: case tra06
+# Addition example: case tra06
 bash run_add.sh
 
-# Replacement: case 23, with source-erasure modeling
+# Replacement example: case 23, with source-erasure modeling
 bash run_rep.sh
 ```
 
-To choose a specific interpreter:
+To select another Python executable:
 
 ```bash
 PYTHON_BIN=/path/to/python \
@@ -147,26 +88,24 @@ FLUX_MODEL_DIR=/path/to/FLUX.1-dev \
 bash run_add.sh
 ```
 
-Outputs, masks, and visualizations are written to `outputs/add_tra06/` and
-`outputs/replace_23/`.
+The scripts contain the source image path, source prompt, target prompt, output
+path, and all inference parameters. They can be copied and edited to run custom
+cases.
 
-## Example prompts
+Outputs are written to:
 
-| Task | Source prompt | Target prompt |
-|---|---|---|
-| Addition (`tra06`) | three teddy bears sitting in a row | three teddy bears sitting in a row, the left bear with a bow tie, the middle bear with a scarf, and the right bear with a hat band |
-| Replacement (`23`) | a fox, a wolf, and a deer standing on a snowy path | a husky, a polar bear, and a rabbit standing on a snowy path |
+```text
+outputs/add_tra06/
+outputs/replace_23/
+```
 
-## Citation
-
-The manuscript is currently anonymized. A BibTeX entry will be provided after
-de-anonymization.
+Each output directory contains the edited image, cached features, and region
+visualizations.
 
 ## Acknowledgements
 
-This release builds on the FLUX reference implementation and the
-Follow-Your-Shape / RF-Solver editing codebase. We thank the authors of those
-projects for releasing their work.
+This implementation builds on the FLUX reference implementation and the
+Follow-Your-Shape / RF-Solver editing codebase.
 
 ## License
 
