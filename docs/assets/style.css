@@ -258,12 +258,10 @@ h1 span {
 
 .comparison-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 26px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 62px;
   align-items: start;
 }
-
-.portrait-surface { padding: 10px; }
 
 footer {
   padding: 34px 0;
@@ -287,7 +285,7 @@ footer {
 
 @media (max-width: 780px) {
   .hero { padding: 64px 0 58px; }
-  .comparison-grid { grid-template-columns: 1fr; gap: 48px; }
+  .comparison-grid { gap: 48px; }
   .footer-inner { align-items: flex-start; flex-direction: column; gap: 7px; }
 }
 
