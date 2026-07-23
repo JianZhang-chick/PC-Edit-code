@@ -245,6 +245,12 @@ h1 span {
   border-radius: 6px;
 }
 
+.figure-zoom {
+  display: block;
+  border-radius: 6px;
+  cursor: zoom-in;
+}
+
 .research-figure figcaption {
   max-width: 900px;
   margin: 16px auto 0;
