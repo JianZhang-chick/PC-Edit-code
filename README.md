@@ -6,6 +6,8 @@
 
 PC-Edit uses FLUX.1-dev to replace or add objects without a user-drawn mask. Describe the scene before and after the edit.
 
+[EditRegion-Bench dataset on Zenodo](https://doi.org/10.5281/zenodo.21502501)
+
 [中文使用说明](README.zh-CN.md)
 
 ## Install

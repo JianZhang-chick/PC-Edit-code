@@ -6,6 +6,8 @@
 
 PC-Edit 使用 FLUX.1-dev，根据编辑前后的场景描述替换或增添物体，无需手绘掩码。[查看示例图](README.md#examples)
 
+[EditRegion-Bench 数据集（Zenodo）](https://doi.org/10.5281/zenodo.21502501)
+
 ## 安装
 
 
