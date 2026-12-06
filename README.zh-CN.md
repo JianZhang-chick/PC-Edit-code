@@ -1,5 +1,9 @@
 # PC-Edit 使用方法
 
+**Prompt-Contrastive Region Inference and Region-Guided Editing**
+
+🎉 **PC-Edit 已被 AAAI 2027 接收！**
+
 PC-Edit 使用 FLUX.1-dev，根据编辑前后的场景描述替换或增添物体，无需手绘掩码。[查看示例图](README.md#examples)
 
 ## 安装
@@ -44,4 +48,15 @@ python edit.py \
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python edit.py \
   --model-dir ./weights/FLUX.1-dev --safety-model ./weights/nsfw_image_detection \
   --device cuda:0 --example basket_dog
+```
+
+## 引用
+
+```bibtex
+@article{zhang2026pc,
+  title={PC-Edit: Prompt-Contrastive Region Inference and Region-Guided Editing},
+  author={Zhang, Jian and Zhang, Zhijun},
+  journal={arXiv preprint arXiv:2607.21318},
+  year={2026}
+}
 ```

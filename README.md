@@ -1,6 +1,8 @@
 # PC-Edit
 
-**Prompt-Contrastive Region Discovery and Region-Guided Editing**
+**Prompt-Contrastive Region Inference and Region-Guided Editing**
+
+🎉 **PC-Edit has been accepted to AAAI 2027!**
 
 PC-Edit uses FLUX.1-dev to replace or add objects without a user-drawn mask. Describe the scene before and after the edit.
 
@@ -71,3 +73,14 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python edit.py \
 ## Credits and license
 
 The FLUX architecture, autoencoder and watermark implementation derive from Black Forest Labs. The editing implementation builds on Follow-Your-Shape. See the Apache 2.0 license for code and the model card for the separate FLUX.1-dev weight terms. [FLUX](https://github.com/black-forest-labs/flux) · [Follow-Your-Shape](https://github.com/mayuelala/FollowYourShape) · [Code license](LICENSE) · [Model terms](https://huggingface.co/black-forest-labs/FLUX.1-dev/blob/main/LICENSE.md)
+
+## Citation
+
+```bibtex
+@article{zhang2026pc,
+  title={PC-Edit: Prompt-Contrastive Region Inference and Region-Guided Editing},
+  author={Zhang, Jian and Zhang, Zhijun},
+  journal={arXiv preprint arXiv:2607.21318},
+  year={2026}
+}
+```
