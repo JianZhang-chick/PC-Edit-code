@@ -2,13 +2,13 @@
 
 **Prompt-Contrastive Region Discovery and Region-Guided Editing**
 
-PC-Edit uses FLUX.1-dev to replace or add objects in an image without a user-drawn mask. It compares a description of the source scene with a description of the desired scene. This release contains the inference configuration that samples inversion steps **6, 7 and 8** for source-object localization.
+PC-Edit uses FLUX.1-dev to replace or add objects without a user-drawn mask. Describe the scene before and after the edit.
 
 [中文使用说明](README.zh-CN.md)
 
 ## Install
 
-Use Python 3.10 on Linux and an NVIDIA GPU that supports BF16. The bundled examples are 1024 × 1024. At this resolution the source K/V cache uses 25.31 GiB of host RAM in addition to model-loading memory. The reference hardware is one NVIDIA A800 80 GB.
+Use Python 3.10 on Linux with a BF16-capable NVIDIA GPU.
 
 ```bash
 python3.10 -m venv .venv
@@ -18,18 +18,16 @@ python -m pip install torch==2.4.1 torchvision==0.19.1 --index-url https://downl
 python -m pip install -r requirements.txt
 ```
 
-For automatic downloads, request access to the gated FLUX.1-dev weights and run `huggingface-cli login` with an account that has access. The editor also loads an image safety classifier. [FLUX.1-dev](https://huggingface.co/black-forest-labs/FLUX.1-dev) · [Safety classifier](https://huggingface.co/Falconsai/nsfw_image_detection)
+To download the weights, request access to FLUX.1-dev and run `huggingface-cli login`. [Model page](https://huggingface.co/black-forest-labs/FLUX.1-dev)
 
-## Reproduce the examples
-
-Run these commands from the directory containing `edit.py`.
+## Examples
 
 ```bash
 python edit.py --example basket_dog
 python edit.py --example basket_dog snowy_pair snowy_trio rabbit_collar
 ```
 
-The second command loads the weights once for all four edits. Each example folder contains `source.png`, the two exact prompts and task in `edit.json`, and the original experiment's `reference.png`. The CLI saves each new image to `outputs/<name>.png` and compares its decoded RGB pixels against the reference. Use `--output-dir` to change the destination. Pixel equality can depend on GPU, attention kernels and library versions.
+Edited images are saved to `outputs/`. Use `--output-dir` to choose another directory.
 
 | Example | Source | PC-Edit reference | Requested change |
 |---|---|---|---|
@@ -40,7 +38,7 @@ The second command loads the weights once for all four edits. Each example folde
 
 ## Edit your own image
 
-Describe the full scene before and after the change, keeping unrelated wording consistent. Select `replacement` when an existing object should disappear and `addition` when the original objects should remain. The editor converts input to RGB and crops up to 15 pixels from the right and bottom to fit the FLUX grid. After cropping, the watermark requires an area of at least 256 × 256 pixels.
+Describe the scene before and after the edit, keeping unrelated wording consistent. Use `--task replacement` to replace an object or `--task addition` to add one.
 
 ```bash
 python edit.py \
@@ -69,12 +67,6 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python edit.py \
   --model-dir ./weights/FLUX.1-dev --safety-model ./weights/nsfw_image_detection \
   --device cuda:0 --example basket_dog
 ```
-
-## Inference settings
-
-- **Inversion.** 15 second-order midpoint steps, guidance 1. For replacements, take the source/target attention-output contrast in double-stream blocks 13–18 (zero-based) at inversion steps 6, 7 and 8 (one-based from the clean image). Normalize each response, average the three equally, normalize again, apply Gaussian smoothing (σ = 0.7) and Otsu, then dilate by two token-grid cells. Additions skip the source-object mask.
-- **Editing.** 15 second-order midpoint steps, guidance 3. The first three steps blend source and current image K/V equally. Subsequent steps combine the evolving edit mask with the source mask and dilate the union by one cell. The last 18 single-stream blocks take current image K/V inside the region and source K/V outside it. The evolving response aggregates per-step maps with weights 1 through the current step.
-- **Output.** The source latent uses the autoencoder posterior mean. The editor applies the FLUX invisible watermark and the image safety classifier before saving.
 
 ## Credits and license
 
