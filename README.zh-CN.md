@@ -8,7 +8,6 @@ PC-Edit 使用 FLUX.1-dev，根据编辑前后的场景描述替换或增添物�
 
 ## 安装
 
-使用 Linux、Python 3.10 和支持 BF16 的 NVIDIA GPU。
 
 ```bash
 python3.10 -m venv .venv
@@ -17,8 +16,6 @@ python -m pip install --upgrade pip
 python -m pip install torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cu121
 python -m pip install -r requirements.txt
 ```
-
-如需下载权重，请先申请 FLUX.1-dev 访问权限，再运行 `huggingface-cli login`。[模型页](https://huggingface.co/black-forest-labs/FLUX.1-dev)
 
 ## 运行示例
 
