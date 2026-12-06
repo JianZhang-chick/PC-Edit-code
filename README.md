@@ -10,7 +10,6 @@ PC-Edit uses FLUX.1-dev to replace or add objects without a user-drawn mask. Des
 
 ## Install
 
-Use Python 3.10 on Linux with a BF16-capable NVIDIA GPU.
 
 ```bash
 python3.10 -m venv .venv
@@ -19,8 +18,6 @@ python -m pip install --upgrade pip
 python -m pip install torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cu121
 python -m pip install -r requirements.txt
 ```
-
-To download the weights, request access to FLUX.1-dev and run `huggingface-cli login`. [Model page](https://huggingface.co/black-forest-labs/FLUX.1-dev)
 
 ## Examples
 
